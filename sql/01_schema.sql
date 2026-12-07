@@ -1,0 +1,70 @@
+CREATE DATABASE IF NOT EXISTS PintTracker;
+USE PintTracker;
+
+CREATE TABLE Categories (
+Category_ID INT AUTO_INCREMENT PRIMARY KEY,
+Category_Name VARCHAR(50) NOT NULL UNIQUE
+);
+
+CREATE TABLE Beverages (
+Beverage_ID INT AUTO_INCREMENT PRIMARY KEY,
+Beverage_Name VARCHAR(100) NOT NULL,
+Category_ID INT NOT NULL,
+Beverage_Size VARCHAR(50) NOT NULL,
+
+CONSTRAINT fk_beverages_category
+	FOREIGN KEY (Category_ID)
+	REFERENCES Categories(Category_ID)
+	ON UPDATE CASCADE
+	ON DELETE RESTRICT
+);
+
+CREATE TABLE Pubs (
+Pub_ID INT AUTO_INCREMENT PRIMARY KEY,
+Pub_Name VARCHAR(100) NOT NULL,
+Pub_Address VARCHAR(100) NOT NULL,
+Pub_Eircode VARCHAR(8) NOT NULL UNIQUE,
+Neighbourhood VARCHAR(100) NOT NULL
+);
+
+CREATE TABLE Users (
+User_ID INT AUTO_INCREMENT PRIMARY KEY,
+Username VARCHAR(50) NOT NULL UNIQUE,
+Email VARCHAR(100) NOT NULL UNIQUE,
+Reputation_Score DECIMAL(3,2) NOT NULL DEFAULT 0.00,
+
+CONSTRAINT chk_reputation_score
+	CHECK (Reputation_Score >= 0.00 
+    AND Reputation_Score <= 5.00)
+);
+
+CREATE TABLE Price_Reports (
+Report_ID INT AUTO_INCREMENT PRIMARY KEY,
+Pub_ID INT NOT NULL,
+User_ID INT NOT NULL,
+Beverage_ID INT NOT NULL,
+Price DECIMAL(5,2) NOT NULL,
+Reported_At DATETIME NOT NULL,
+Is_Validated BOOLEAN NOT NULL DEFAULT FALSE,
+
+CONSTRAINT fk_price_reports_pub
+	FOREIGN KEY (Pub_ID)
+    REFERENCES Pubs(Pub_ID)
+    ON UPDATE CASCADE
+    ON DELETE RESTRICT,
+    
+CONSTRAINT fk_price_reports_user
+	FOREIGN KEY (User_ID)
+    REFERENCES Users(User_ID)
+    ON UPDATE CASCADE
+    ON DELETE RESTRICT,
+    
+CONSTRAINT fk_price_reports_beverage
+	FOREIGN KEY (Beverage_ID)
+    REFERENCES Beverages(Beverage_ID)
+    ON UPDATE CASCADE
+    ON DELETE RESTRICT,
+    
+CONSTRAINT chk_price_positive
+	CHECK (Price > 0)
+);
